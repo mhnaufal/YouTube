@@ -1,0 +1,25 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "build clang",
+            "type": "process",
+            "command": "C:/Program Files (x86)/LLVM/bin/clang++.exe",
+            "args": [
+                "-g",
+                "-O0",
+                "-std=c++20",
+                "${file}",  // refers to the current opened active file
+                "-o",
+                "${fileDirname}/${fileBasenameNoExtension}.exe"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": [
+                "$gcc"
+            ]
+        }
+    ]
+}

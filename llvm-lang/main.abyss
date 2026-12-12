@@ -1,0 +1,4 @@
+main fn() -> i16
+{
+    return 42
+}
