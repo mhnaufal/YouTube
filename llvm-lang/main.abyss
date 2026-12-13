@@ -1,4 +1,5 @@
-main fn() -> i16
+# ini comment
+main fn()
 {
     return 42
 }

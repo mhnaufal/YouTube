@@ -11,14 +11,12 @@
 
 /**
  * TODO
- * - Skip space and new line
- * - Read digits
  * - Handle pair tokens better
  * - Handle print
  */
 
 // clang-format off
-#define ABYSS_IS_SPACE ((std::isspace(front_char) == true) || (front_char == ' ') || (front_char == '\n'))
+#define ABYSS_IS_SPACE(param1) ((std::isspace(static_cast<unsigned char>(param1)) == true) || (param1 == ' ') || (param1 == '\n') || (param1 == '\r') || (param1 == '\t'))
 
 class AbyssCompiler
 {
@@ -65,10 +63,12 @@ public:
 
   auto get_all_tokens() -> std::vector<Token>;
 
+  auto generate_assembly() -> bool;
+
 private:
   auto collect_all_token() -> void;
-  auto move_forward_alpha(std::string &identifier_string, char &front_char) -> void;
-  auto move_forward_numeric(std::string &identifier_string, char &front_char) -> void;
+  auto forward_and_consume_token(std::string &current_code_text, char &front_char) -> void;
+  auto skip_whitespace_and_comments() -> void;
 
 private:
   std::vector<Token> m_all_tokens{};
@@ -148,15 +148,15 @@ auto AbyssCompiler::initialize(std::filesystem::path &file_path) -> bool
 
 auto AbyssCompiler::get_next_token() -> Token
 {
-  if (m_source_code_text.empty() == true || m_source_code_text.size() == 1)
+  bool is_number = false;
+
+  /// Skip process whitespace, newline, and comments
+  skip_whitespace_and_comments();
+
+  if (m_source_code_text.empty() == true || m_source_code_text.size() == 1 ||
+      m_source_code_text.front() == EOF || m_source_code_text.front() == '\0')
   {
     return {TokenType::TOKEN_EOF, "\n\t"};
-  }
-
-  while (m_source_code_text.empty() == false &&
-         std::isspace(static_cast<unsigned char>(m_source_code_text.front())))
-  {
-    m_source_code_text.erase(0, 1);
   }
 
   char front_char = m_source_code_text.front();
@@ -165,16 +165,10 @@ auto AbyssCompiler::get_next_token() -> Token
   // printf("\033[0;34m[DEBUG] Parsed text => {{%s}}\n\033[0m",
   // m_source_code_text.c_str());
 
-  /// Skip process whitespace and newline
-  std::string identifier_string{};
-  if (ABYSS_IS_SPACE)
-  {
-    move_forward_alpha(identifier_string, front_char);
-  }
+  std::string current_code_text{};
+  auto current_code_char = front_char;
 
-  auto identifier_char = front_char;
-
-  while (std::isspace(front_char) == false)
+  while (ABYSS_IS_SPACE(front_char) == false)
   {
     /// Non alphabets & numbers
     if (std::isalnum(front_char) == false)
@@ -195,19 +189,19 @@ auto AbyssCompiler::get_next_token() -> Token
         return {TokenType::TOKEN_PLUS, "+"};
       }
 
-      /// Concatenated token
+      /// Concatenated tokens
       if (front_char == '-')
       {
         switch (m_source_code_text.empty() ? '\0' : m_source_code_text.front())
         {
         case '>':
         {
-          move_forward_alpha(identifier_string, front_char);
+          forward_and_consume_token(current_code_text, front_char);
           return {TokenType::TOKEN_ARROW, "->"};
         }
         case '-':
         {
-          move_forward_alpha(identifier_string, front_char);
+          forward_and_consume_token(current_code_text, front_char);
           return {TokenType::TOKEN_DECREMENT, "--"};
         }
         }
@@ -223,41 +217,51 @@ auto AbyssCompiler::get_next_token() -> Token
       // }
     }
 
-    // while (std::isdigit(front_char) == true)
-    // {
-    // }
-
-    /// Grab all string until space/non alphabet
-    while (std::isalpha(front_char))
+    /// Digits/numbers
+    while (std::isdigit(static_cast<unsigned char>(front_char)))
     {
-      move_forward_alpha(identifier_string, front_char);
+      is_number = true;
+      forward_and_consume_token(current_code_text, front_char);
     }
 
-    if (identifier_string == "fn")
+    if (is_number == true)
+    {
+      is_number = false;
+      m_number_value = std::stod(current_code_text);
+      return {TokenType::TOKEN_NUMBER, std::to_string(m_number_value)};
+    }
+
+    /// Grab all string until space/non alphabets
+    while (std::isalpha(static_cast<unsigned char>(front_char)))
+    {
+      forward_and_consume_token(current_code_text, front_char);
+    }
+
+    if (current_code_text == "fn")
     {
       return {TokenType::TOKEN_FN, "fn"};
     }
-    else if (identifier_string == "extern")
+    else if (current_code_text == "extern")
     {
       return {TokenType::TOKEN_EXTERN, "extern"};
     }
-    else if (identifier_string == "main")
+    else if (current_code_text == "main")
     {
       return {TokenType::TOKEN_MAIN, "main"};
     }
-    else if (identifier_string == "print")
+    else if (current_code_text == "print")
     {
       return {TokenType::TOKEN_PRINT, "print"};
     }
-    else if (identifier_string == "return")
+    else if (current_code_text == "return")
     {
       return {TokenType::TOKEN_RETURN, "return"};
     }
 
-    return {TokenType::TOKEN_IDENTIFIER, std::string{identifier_char}};
+    return {TokenType::TOKEN_IDENTIFIER, std::string{current_code_char}};
   }
 
-  return {TokenType::TOKEN_IDENTIFIER, std::string{identifier_char}};
+  return {TokenType::TOKEN_IDENTIFIER, std::string{current_code_char}};
 }
 
 auto AbyssCompiler::get_token_count() -> uint16_t
@@ -280,7 +284,7 @@ auto AbyssCompiler::collect_all_token() -> void
   while (true)
   {
     auto token = get_next_token();
-    if (token.type == TokenType::TOKEN_EOF)
+    if (token.type == TokenType::TOKEN_EOF || token.value.c_str() == '\0')
     {
       break;
     }
@@ -290,11 +294,11 @@ auto AbyssCompiler::collect_all_token() -> void
   m_source_code_text = temp_code;
 }
 
-auto AbyssCompiler::move_forward_alpha(std::string &identifier_string,
-                                       char &front_char) -> void
+auto AbyssCompiler::forward_and_consume_token(std::string &current_code_text,
+                                              char &front_char) -> void
 {
-  // WARNING: Operator overloading is suka bylyat
-  identifier_string += front_char;
+  // WARNING: Operator overloading is shuka bylyat
+  current_code_text += front_char;
 
   if (m_source_code_text.empty())
   {
@@ -309,6 +313,29 @@ auto AbyssCompiler::move_forward_alpha(std::string &identifier_string,
   {
   case '>':
   case '"':
+  case '#':
     m_source_code_text.erase(0, 1);
+  }
+}
+
+auto AbyssCompiler::skip_whitespace_and_comments() -> void
+{
+  while (!m_source_code_text.empty())
+  {
+    char c = m_source_code_text.front();
+
+    if (ABYSS_IS_SPACE(c) == true)
+    {
+      m_source_code_text.erase(0, 1);
+    }
+    else if (c == '#')
+    {
+      auto eol = m_source_code_text.find('\n');
+      m_source_code_text.erase(0, eol == std::string::npos ? eol : eol);
+    }
+    else
+    {
+      break;
+    }
   }
 }
