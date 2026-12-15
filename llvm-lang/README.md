@@ -9,7 +9,13 @@
 ```bash
 cmake -S llvm\llvm -B build -DLLVM_ENABLE_PROJECTS=clang -DLLVM_TARGETS_TO_BUILD=X86 -Thost=x64 -DLLVM_INCLUDE_TESTS=OFF -DLLVM_INCLUDE_EXAMPLES=OFF
 
+# Clang compile
 cls&&clang++ -g -O3 -std=c++20 abyss.cpp -o abyss.exe&&abyss.exe
+
+# NASM
+nasm -f win64 code.asm -o code.obj
+clang code.obj -o code.exe
+echo %ERRORLEVEL%
 ```
 
 ## Abyss Syntax
@@ -42,3 +48,4 @@ else
 1. Use LLVM as Abstract Syntax Tree (AST) generator
 2. Create our own Tree Parser like in the YouTube videos
 3. Generate assembly x64 (NASM) syntax and run it
+4. Refactor to use Peek() and Consume() methods

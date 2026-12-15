@@ -1,5 +1,5 @@
 # ini comment
 main fn()
 {
-    return 42
+    return 44
 }

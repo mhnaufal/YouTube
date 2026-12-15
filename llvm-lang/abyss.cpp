@@ -57,13 +57,13 @@ public:
   };
 
 public:
-  auto initialize(std::filesystem::path &file_path) -> bool;
-  auto get_next_token() -> Token;
-  auto get_token_count() -> uint16_t;
+  [[nodiscard]] auto initialize(std::filesystem::path &file_path) -> bool;
+  [[nodiscard]] auto get_next_token() -> Token;
+  [[nodiscard]] auto get_token_count() -> uint16_t;
 
-  auto get_all_tokens() -> std::vector<Token>;
+  [[nodiscard]] auto get_all_tokens() -> std::vector<Token>;
 
-  auto generate_assembly() -> bool;
+  [[nodiscard]] auto generate_assembly() -> bool;
 
 private:
   auto collect_all_token() -> void;
@@ -108,7 +108,15 @@ int main()
     printf("%d = %s\n", static_cast<int>(l.type), l.value.c_str());
   }
 
-  printf("###---------------------+++");
+  printf("\033[0;32m[INFO] Generating assembly code...\n\033[0m");
+  auto is_assembly_generated = abyss_compiler.generate_assembly();
+  if (is_assembly_generated == false)
+  {
+    printf("\033[1;91m[ERROR] Failed to generate assembly code\n\033[0m");
+    return EXIT_FAILURE;
+  }
+
+  printf("###---------------------+++\n\n");
   return EXIT_SUCCESS;
 }
 
@@ -272,6 +280,39 @@ auto AbyssCompiler::get_token_count() -> uint16_t
 auto AbyssCompiler::get_all_tokens() -> std::vector<Token>
 {
   return m_all_tokens;
+}
+
+auto AbyssCompiler::generate_assembly() -> bool
+{
+  bool is_success = false;
+
+  std::stringstream assembly_code{};
+  assembly_code << "default rel\n";
+  assembly_code << "global main\n\n";
+  assembly_code << "section .text\n";
+  assembly_code << "main:\n";
+  assembly_code << "\tmov eax, " << m_number_value << "\n";
+  assembly_code << "\tret\n";
+
+  std::ofstream assembly_file("code.asm");
+  if (assembly_file.is_open())
+  {
+    assembly_file << assembly_code.str();
+    assembly_file.close();
+  }
+  else
+  {
+    return is_success;
+  }
+
+  int exit_code = std::system("nasm -f win64 code.asm -o code.obj");
+  if (exit_code == 0)
+  {
+    printf("\033[0;32m[INFO] Assembly code generated successfully!\n\033[0m");
+    is_success = true;
+  }
+
+  return is_success;
 }
 
 /// ####--------------------------------------------------------------------- //
