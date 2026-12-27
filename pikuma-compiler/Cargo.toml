@@ -1,0 +1,10 @@
+[package]
+name = "pikuma-compiler"
+version = "0.1.0"
+edition = "2026"
+
+[dependencies]
+
+[[bin]]
+name = "pikuma-compiler"
+path = "main.rs"

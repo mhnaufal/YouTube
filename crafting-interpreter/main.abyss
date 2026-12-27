@@ -1,0 +1,5 @@
+# ini comment
+main fn()
+{
+    return 44
+}

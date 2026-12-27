@@ -45,7 +45,9 @@ else
 
 ## ToDo
 
+0. 🛠️ Bikin parsing token ke tree representation
+    a. Pahami dulu apa yg termasuk expression apa yg termasuk statement
 1. Use LLVM as Abstract Syntax Tree (AST) generator
 2. Create our own Tree Parser like in the YouTube videos
 3. Generate assembly x64 (NASM) syntax and run it
-4. Refactor to use Peek() and Consume() methods
+4. Refactor to use Peek() and Consume() methods 🛠️
