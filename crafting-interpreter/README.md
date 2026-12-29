@@ -3,6 +3,12 @@
 - Easy to understand <https://craftinginterpreters.com/the-lox-language.html>
 - Dragon Book <https://repository.unikom.ac.id/48769/1/Compilers%20-%20Principles,%20Techniques,%20and%20Tools%20(2006).pdf>
 
+## Usage
+
+```cargo
+cargo run
+```
+
 ## Knowledge Gain
 
 1. **Compiler**: developer yg mengkompilasi, executable dibagikan ke pengguna dan pengguna yg menjalankan. Lebih cepat di sisi runtime karena setelah perubahan kode, executable dibikin ulang dan pengguna _hanya tinggal_ menjalankan saja. "We mean it translates source code to some other form but doesn’t execute it".

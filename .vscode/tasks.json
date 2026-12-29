@@ -20,6 +20,28 @@
             "problemMatcher": [
                 "$gcc"
             ]
+        },
+        {
+            "label": "cargo build (crafting-interpreter)",
+            "type": "process",
+            "command": "cargo",
+            "args": ["build"],
+            "options": {
+                "cwd": "${workspaceFolder}/crafting-interpreter"
+            },
+            "group": "build",
+            "problemMatcher": []
+        },
+        {
+            "label": "cargo build (pikuma-compiler)",
+            "type": "process",
+            "command": "cargo",
+            "args": ["build"],
+            "options": {
+                "cwd": "${workspaceFolder}/pikuma-compiler"
+            },
+            "group": "build",
+            "problemMatcher": []
         }
     ]
 }

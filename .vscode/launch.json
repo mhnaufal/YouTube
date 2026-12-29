@@ -10,6 +10,26 @@
             "cwd": "${fileDirname}",
             "console": "integratedTerminal",
             "preLaunchTask": "build clang"
+        },
+        {
+            "name": "Debug crafting-interpreter",
+            "type": "cppvsdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/crafting-interpreter/target/debug/crafting-interpreter.exe",
+            "args": [],
+            "cwd": "${workspaceFolder}/crafting-interpreter",
+            "console": "integratedTerminal",
+            "preLaunchTask": "cargo build (crafting-interpreter)"
+        },
+        {
+            "name": "Debug pikuma-compiler",
+            "type": "cppvsdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/pikuma-compiler/target/debug/pikuma-compiler.exe",
+            "args": [],
+            "cwd": "${workspaceFolder}/pikuma-compiler",
+            "console": "integratedTerminal",
+            "preLaunchTask": "cargo build (pikuma-compiler)"
         }
     ]
 }
